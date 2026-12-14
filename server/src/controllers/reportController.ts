@@ -249,6 +249,30 @@ const patchReportStatus = async (
   }
 };
 
+//fine update
+const patchFineStatus = async (
+  req: AuthRequest,
+  res: Response,
+): Promise<void> => {
+  try {
+    const { fineAmount } = req.body;
+    const report = await Report.findByIdAndUpdate(
+      req.params.reportId,
+      { fineAmount },
+      { new: true },
+    );
+
+    if (!report) {
+      res.status(404).json({ message: "Report not found." });
+    }
+
+    res.status(200).json({ message: "Fine updated.", report });
+  } catch (err) {
+    const error = err as Error;
+    res.status(500).json({ message: error.message });
+  }
+};
+
 // check DUPLICATE plates
 const checkDuplicatePlate = async (
   req: AuthRequest,
@@ -334,6 +358,7 @@ export {
   getReport,
   deleteReport,
   updateReport,
+  patchFineStatus,
   patchReportStatus,
   checkDuplicatePlate,
   getAllFlaggedPlate,

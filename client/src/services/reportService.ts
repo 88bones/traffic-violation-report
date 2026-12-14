@@ -51,6 +51,7 @@ export const getReport = async (token: string, id: string): Promise<Report> => {
   return data.report;
 };
 
+// STATUS PATCH
 export const patchStatus = async (
   token: string,
   reportId: string,
@@ -71,6 +72,36 @@ export const patchStatus = async (
       throw new Error(data.message || "Something went wrong.");
     }
     return data.reports;
+  } catch (err) {
+    throw err;
+  }
+};
+
+// FINE AMOUNT PATCH
+export const patchFineAmount = async (
+  token: string,
+  reportId: string,
+  fineAmount: number,
+): Promise<Report> => {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/api/reports/${reportId}/fine`,
+      {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ fineAmount }),
+      },
+    );
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.message || "Something went wrong.");
+    }
+
+    return data.report;
   } catch (err) {
     throw err;
   }

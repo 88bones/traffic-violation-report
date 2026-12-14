@@ -4,6 +4,7 @@ import { useAppSelector } from "@/redux/hooks";
 import {
   deleteReport,
   getAllReports,
+  patchFineAmount,
   patchStatus,
 } from "@/services/reportService";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -25,6 +26,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 
 const statuses = [
   { label: "Pending", value: "pending" },
@@ -52,6 +54,7 @@ const headers = [
   "Time",
   "Date",
   "Status",
+  "Fine",
   "Actions",
 ];
 
@@ -63,6 +66,8 @@ const Reports = () => {
   const [viewingReport, setViewingReport] = useState<Report | null>(null);
   const [selectedRadius, setSelectedRadius] = useState<number | "all">("all");
   const [isDisabled, setIsDisabled] = useState(false);
+  const [fineReport, setFineReport] = useState<Report | null>(null);
+  const [fineAmount, setFineAmount] = useState("");
 
   const { longitude, latitude } = useAppSelector((state) => state.location);
   // console.log({ locationName, longitude, latitude });
@@ -84,6 +89,20 @@ const Reports = () => {
   const { mutate: changeStatus } = useMutation({
     mutationFn: ({ reportId, status }: { reportId: string; status: string }) =>
       patchStatus(token!, reportId, status),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["reports"] });
+    },
+  });
+
+  // UPDATE FINE AMOUNT
+  const { mutate: patchFine } = useMutation({
+    mutationFn: ({
+      reportId,
+      fineAmount,
+    }: {
+      reportId: string;
+      fineAmount: number;
+    }) => patchFineAmount(token!, reportId, fineAmount),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["reports"] });
     },
@@ -149,6 +168,8 @@ const Reports = () => {
     latitude,
     longitude,
   ]);
+
+  console.log(reports);
 
   if (isLoading) return <p className="p-10 text-center">Loading...</p>;
   if (error) return <p className="text-red-500">{(error as Error).message}</p>;
@@ -218,19 +239,38 @@ const Reports = () => {
                 </SelectContent>
               </Select>
             </TableCell>
+            <TableCell>
+              {report.fineAmount === 0 ? (
+                <span className="text-red-700">Not Fined</span>
+              ) : (
+                <span className="font-bold">Rs. {report.fineAmount}</span>
+              )}
+            </TableCell>
             <TableCell
               className="flex items-center gap-2"
               onClick={(e) => e.stopPropagation()}
             >
               <button
+                disabled={report.status !== "approved"}
+                onClick={() => {
+                  setFineAmount("");
+                  setFineReport(report);
+                }}
+                className="px-4 py-1 rounded-lg text-white bg-black hover:bg-gray-600 cursor-pointer disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed"
+              >
+                Fine
+              </button>
+
+              {/* <button
                 className="bg-black px-4 py-1 text-white rounded-lg"
                 onClick={() => window.open(`/pdf/${report._id}`, "_blank")}
                 disabled={isDisabled}
               >
-                Make PDF
-              </button>
+                PDF
+              </button> */}
+
               <button
-                className="bg-red-800 px-4 py-1 text-white rounded-lg "
+                className="bg-red-800 px-4 py-1 text-white rounded-lg hover:cursor-pointer hover:bg-red-600"
                 disabled={isDisabled}
                 onClick={() => handleDelete({ reportId: report._id })}
               >
@@ -240,6 +280,68 @@ const Reports = () => {
           </TableRow>
         )}
       />
+      {/* Fine Dialog */}
+      <Dialog
+        open={!!fineReport}
+        onOpenChange={(open) => {
+          if (!open) setFineReport(null);
+        }}
+      >
+        <DialogContent className="max-w-md bg-white">
+          <DialogHeader>
+            <DialogTitle>Enter Fine</DialogTitle>
+            <DialogDescription>
+              Plate:{" "}
+              <span className="uppercase font-medium text-red-800">
+                {fineReport?.number_plate}
+              </span>
+              {" | "}
+              <span
+              //className={`capitalize ${statusColor(fineReport?.status)}`}
+              >
+                {fineReport?.status}
+              </span>
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <Input
+              type="number"
+              min={0}
+              placeholder="Fine amount (NPR)"
+              value={fineAmount}
+              onChange={(e) => setFineAmount(e.target.value)}
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                className="px-4 py-1 rounded-lg border"
+                onClick={() => setFineReport(null)}
+              >
+                Cancel
+              </button>
+              <button
+                className="bg-red-800 px-4 py-1 rounded-lg text-white hover:bg-red-600 "
+                disabled={!fineAmount || Number(fineAmount) <= 0}
+                onClick={() => {
+                  if (!fineReport) return;
+
+                  patchFine(
+                    {
+                      reportId: fineReport._id,
+                      fineAmount: Number(fineAmount),
+                    },
+                    {
+                      onSuccess: () => setFineReport(null),
+                    },
+                  );
+                }}
+              >
+                Submit
+              </button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Single Dialog Instance */}
       <Dialog

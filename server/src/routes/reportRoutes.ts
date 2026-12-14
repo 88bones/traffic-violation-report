@@ -5,6 +5,7 @@ import {
   getReport,
   deleteReport,
   updateReport,
+  patchFineStatus,
   patchReportStatus,
   checkDuplicatePlate,
   getAllFlaggedPlate,
@@ -29,5 +30,6 @@ router.patch("/:reportId", authMiddleware, patchReportStatus);
 router.put("/:reportId", authMiddleware, upload.single("image"), updateReport);
 router.get("/nearby", authMiddleware, getNearbyReports);
 router.get("/plate/:number_plate", authMiddleware, checkDuplicatePlate);
+router.patch("/:reportId/fine", authMiddleware, patchFineStatus);
 
 export default router;

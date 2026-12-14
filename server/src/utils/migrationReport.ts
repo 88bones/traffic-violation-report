@@ -29,3 +29,30 @@ export const syncExistingReportsToUsers = async (): Promise<void> => {
     console.error("Error syncing reports to users:", error);
   }
 };
+
+//add fine details to payment
+
+export const addFineFieldsToReports = async (): Promise<void> => {
+  try {
+    const fined = await Report.updateMany(
+      { isFined: { $exists: false } },
+      { $set: { isFined: false } },
+    );
+
+    const paid = await Report.updateMany(
+      { isPaid: { $exists: false } },
+      { $set: { isPaid: false } },
+    );
+
+    const fineAmount = await Report.updateMany(
+      { fineAmount: { $exists: false } },
+      { $set: { fineAmount: false } },
+    );
+
+    console.log(`isFined added to ${fined.modifiedCount} reports`);
+    console.log(`isPaid added to ${paid.modifiedCount} reports`);
+    console.log(`fineAmount added to ${fineAmount.modifiedCount} reports`);
+  } catch (error) {
+    console.error("Error adding isFined/isPaid to reports:", error);
+  }
+};

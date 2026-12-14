@@ -44,7 +44,9 @@ export interface IReport {
   location: ILocation;
   status: "pending" | "approved" | "rejected";
   reportedBy: mongoose.Types.ObjectId;
-
+  isFined: boolean;
+  fineAmount: number;
+  isPaid: boolean;
   createdAt: string;
 }
 

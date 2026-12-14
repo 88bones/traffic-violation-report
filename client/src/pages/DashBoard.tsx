@@ -27,8 +27,10 @@ const DashBoard = () => {
     queryKey: ["reports"],
     queryFn: () => getAllReports(token!),
     enabled: !!token,
-    staleTime: 1000 * 60 * 5,
+    staleTime: 1000 * 60 * 3,
   });
+
+  // console.log(reports);
 
   if (isLoading) return <p className="p-10 text-center">Loading...</p>;
   if (error) return <p className="text-red-500">{(error as Error).message}</p>;

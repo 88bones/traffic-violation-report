@@ -35,6 +35,9 @@ export interface Report {
   description: string;
   location: Location;
   status: "pending" | "approved" | "rejected";
+  isFined: boolean;
+  isPaid: boolean;
+  fineAmount: number;
   reportedBy: string;
   createdAt: string;
   updatedAt: string;

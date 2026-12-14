@@ -45,6 +45,18 @@ const reportSchema: Schema<ReportDocument> = new Schema(
       ref: "User",
       required: true,
     },
+    isFined: {
+      type: Boolean,
+      default: false,
+    },
+    fineAmount: {
+      type: Number,
+      trim: true,
+    },
+    isPaid: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true },
 );

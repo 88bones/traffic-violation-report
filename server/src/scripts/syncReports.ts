@@ -1,6 +1,9 @@
 import mongoose from "mongoose";
 import dotenv from "dotenv";
-import { syncExistingReportsToUsers } from "../utils/migrationReport.js";
+import {
+  syncExistingReportsToUsers,
+  addFineFieldsToReports,
+} from "../utils/migrationReport.js";
 
 dotenv.config();
 
@@ -11,12 +14,13 @@ const run = async () => {
     console.log("Connected.");
 
     await syncExistingReportsToUsers();
+    await addFineFieldsToReports();
   } catch (err) {
     console.error("Migration failed:", err);
   } finally {
     await mongoose.disconnect();
     console.log("Disconnected.");
-    process.exit(0); 
+    process.exit(0);
   }
 };
 
